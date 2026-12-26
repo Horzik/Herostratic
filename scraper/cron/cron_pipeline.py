@@ -17,6 +17,14 @@ log_config = LogConfig(
     log_errors_file_path=ERRORS_LOG_FP
 )
 
+#
+# async def run_metro_pipeline(cron_max_pages: int | None):
+#     found_new_articles = await get_metro_articles(cron_max_pages)
+#     if found_new_articles:
+#         await scrape_metro_articles()
+#         # todo, do we rename "PoliceSql" and use it for everything, or make "MetroSql" ?
+#         async with PoliceSql() as db:
+#             await db.insert_police_results()
 
 async def run_police_pipeline(cron_max_pages: int | None):
     found_new_articles = await get_police_articles(cron_max_pages)
@@ -34,6 +42,7 @@ async def run_orchestrator(cron_max_pages: int | None):
     """
     scrapers = [
         run_police_pipeline(cron_max_pages),
+        # run_metro_pipeline(cron_max_pages)
     ]
     await gather(*scrapers)
 

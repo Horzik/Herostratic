@@ -1,4 +1,8 @@
 from pathlib import Path
+from typing import List
+
+from pydantic import Field
+from pydantic_settings import BaseSettings
 
 # Define the file paths
 ROOT = Path(__file__).parent
@@ -99,3 +103,14 @@ months_pattern = '|'.join(CZECH_MONTHS)
 date_regex_words = rf'\d{{1,2}}\.?\s*({months_pattern})\s*\d{{4}}'
 date_regex_numbers = r'\d{1,2}\.\s*\d{1,2}\.\s*\d{4}'
 DATE_REGEX = rf'({date_regex_words}|{date_regex_numbers})'
+
+# FastApi settings
+APP_VERSION = 0.1
+API_V1_STR: str = "/api/v1"
+BACKEND_CORS_ORIGINS: List[str] = Field(default_factory=list)
+PROJECT_NAME: str = "herostratic"
+# todo add description
+PROJECT_DESCRIPTION: str = Field(
+    """ **Herostratic API**
+    """
+)

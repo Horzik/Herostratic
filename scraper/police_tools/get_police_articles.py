@@ -33,7 +33,6 @@ class ListingsParser(BaseScraper):
         super().__init__()
         self.existing_urls: set = set()
 
-
     async def _read_and_write(
         self,
         municipality: str,
@@ -61,7 +60,6 @@ class ListingsParser(BaseScraper):
             atomic_json_write(data, POLICE_ARTICLES_FP)
             self.logger.info(f"Writing {len(found_urls)} articles from '{municipality}'/'{year}'")
 
-
     def aggregate_stats(self, article_results: list) -> ScrapeLogData:
         """ Process all the article results from parsing the listings pages.
             Aggregate and return their stats.
@@ -81,7 +79,6 @@ class ListingsParser(BaseScraper):
             articles_processed += all_articles
             total_pages += pages
         return ScrapeLogData(saved_articles, failed_articles, articles_processed, total_pages)
-
 
     def get_next_page(
         self,
@@ -108,7 +105,6 @@ class ListingsParser(BaseScraper):
                              f"{metadata.pages_scraped} pages in year {year} for: {municipality}...")
             next_url = None
         return next_url
-
 
     async def parse_listing(
         self,
@@ -148,7 +144,6 @@ class ListingsParser(BaseScraper):
         # Return the next page link, which changes 'new_url' in 'scrape_municipality' to continue the loop
         return self.get_next_page(soup, metadata, year, municipality, cron_max_pages)
 
-
     async def scrape_municipality(
         self,
         url: str,
@@ -181,7 +176,6 @@ class ListingsParser(BaseScraper):
             self.logger.exception(e)
         return None
 
-
     def mk_full_coros(self, archives):
         """ Returns prepped coroutines to scrape all archive pages from the INPUT_FILE.
         """
@@ -192,7 +186,6 @@ class ListingsParser(BaseScraper):
             for url in (urls if isinstance(urls, list) else [urls])  # Make single urls into a list
         ]
         return article_scrape_coros
-
 
     def mk_cron_coros(self, archives, cron_max_pages: int):
         """ Returns coroutines for the cron scrape. Only current year.
@@ -206,7 +199,6 @@ class ListingsParser(BaseScraper):
         ]
         return article_scrape_coros
 
-
     async def set_existing_urls(self):
         """ Helper for deduping tasks.
         """
@@ -219,7 +211,6 @@ class ListingsParser(BaseScraper):
 
         self.existing_urls = initial_results_urls
         return initial_results_urls
-
 
     async def scrape(self, cron_max_pages: int | None) -> bool:
         """ Main orchestrator, runs archive jobs (to get year links of archives), then the article jobs (to get article urls).
@@ -245,8 +236,8 @@ class ListingsParser(BaseScraper):
         found_new_articles = pre_scrape_arts_count != len(post_scrape_parse_arts)
         return found_new_articles
 
-
-async def get_police_articles(cron_max_pages: int | None = None):
+# todo return a 'result' object, not just bool
+async def get_police_articles(cron_max_pages: int | None = None) -> bool:
     async with ListingsParser() as ap:
         start = time.perf_counter()
         try:
