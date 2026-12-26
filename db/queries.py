@@ -2,25 +2,19 @@ from db.police_normalizer import DbArticleTable
 
 
 async def insert_article_locations(db_conn, reg, dist, muni):
-    """ Return the id, whether the location already existed or was just created.
+    """ Return the id no matter what.
     """
     return await db_conn.fetchval("""
-        WITH ins AS (
-            INSERT INTO locations (region, district, municipality)
-            VALUES ($1, $2, $3)
-            ON CONFLICT (region, district, municipality) DO NOTHING
-            RETURNING id
-        )
-        SELECT id FROM ins
-        UNION ALL
-        SELECT id FROM locations
-        WHERE region = $1 AND district = $2 AND municipality = $3
-        LIMIT 1
+        INSERT INTO locations (region, district, municipality)
+        VALUES ($1, $2, $3)
+        ON CONFLICT (region, district, municipality) 
+        DO UPDATE SET region = EXCLUDED.region
+        RETURNING id
     """, reg, dist, muni
     )
 
 async def insert_article_data(db_conn, location_id, art_data: DbArticleTable) -> int | None:
-    """ Return the id if article inserted, else None
+    """ Return the id if article inserted, else None.
     """
     return await db_conn.fetchval("""
         INSERT INTO articles (location_id, source, url, year, date, author, title, description, content)

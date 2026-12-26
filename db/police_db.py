@@ -38,6 +38,7 @@ class PgConn:
             await self.pool.close()
 
 
+# TODO check and/or re-push all the existing articles (because of the schema changes)
 class PoliceSql(PgConn):
     LOG_CONFIG = LogConfig(
         log_level=logging.DEBUG,

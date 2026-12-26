@@ -3,7 +3,7 @@ CREATE TABLE IF NOT EXISTS locations (
     region VARCHAR(50),
     district VARCHAR(50),
     municipality VARCHAR(50),
-    UNIQUE(region, district, municipality)
+    UNIQUE NULLS NOT DISTINCT (region, district, municipality)
 );
 
 CREATE TABLE IF NOT EXISTS articles (
